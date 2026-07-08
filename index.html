@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Bill Splitter</title>
+
+<!-- Add to Home Screen support (iOS) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bill Splitter">
+<meta name="theme-color" content="#1c3b30">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Crect width='180' height='180' rx='36' fill='%231c3b30'/%3E%3Ctext x='90' y='118' font-size='90' text-anchor='middle' fill='%23d4b46a' font-family='Georgia,serif'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --ink: #1c2b25;
+    --forest: #1c3b30;
+    --forest-light: #2b5645;
+    --gold: #b8933f;
+    --gold-light: #d4b46a;
+    --paper: #faf7f0;
+    --line: rgba(28, 59, 48, 0.13);
+  }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 15px;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: env(safe-area-inset-top, 24px) 18px calc(env(safe-area-inset-bottom, 24px) + 24px);
+    min-height: 100vh;
+    color: var(--ink);
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(ellipse 900px 500px at 15% -5%, rgba(28,59,48,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 15%, rgba(184,147,63,0.07) 0%, transparent 55%),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22420%22%20height%3D%22420%22%20viewBox%3D%220%200%20420%20420%22%3E%3Crect%20width%3D%22420%22%20height%3D%22420%22%20fill%3D%22%23faf7f0%22/%3E%3Cpath%20d%3D%22M30%2C40%20Q62.0%2C90.0%20110%2C140%22%20stroke%3D%22%231c3b30%22%20stroke-width%3D%223%22%20fill%3D%22none%22%20stroke-opacity%3D%220.1%22/%3E%3Cg%20transform%3D%22translate%2830%2C40%29%20rotate%28-30%29%20scale%281.0%29%22%3E%3Cg%20transform%3D%22rotate%28-65.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q15.277320669832543%2C-8%2054.56185953511622%2C0%20Q15.277320669832543%2C8%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-48.75%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q15.797990502374407%2C-8%2056.42139465133717%2C0%20Q15.797990502374407%2C8%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-32.5%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q16.318660334916274%2C-8%2058.28092976755811%2C0%20Q16.318660334916274%2C8%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-16.25%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q16.839330167458137%2C-8%2060.14046488377905%2C0%20Q16.839330167458137%2C8%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%280.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q17.360000000000003%2C-8%2062.0%2C0%20Q17.360000000000003%2C8%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2816.25%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q16.839330167458137%2C-8%2060.14046488377905%2C0%20Q16.839330167458137%2C8%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2832.5%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q16.318660334916274%2C-8%2058.28092976755811%2C0%20Q16.318660334916274%2C8%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2848.75%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q15.797990502374407%2C-8%2056.42139465133717%2C0%20Q15.797990502374407%2C8%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2865.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q15.277320669832543%2C-8%2054.56185953511622%2C0%20Q15.277320669832543%2C8%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3C/g%3E%3Cpath%20d%3D%22M390%2C30%20Q347.0%2C90.0%20320%2C150%22%20stroke%3D%22%231c3b30%22%20stroke-width%3D%223%22%20fill%3D%22none%22%20stroke-opacity%3D%220.1%22/%3E%3Cg%20transform%3D%22translate%28390%2C30%29%20rotate%28150%29%20scale%281.0%29%22%3E%3Cg%20transform%3D%22rotate%28-65.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.784503874031493%2C-8%2052.80179955011247%2C0%20Q14.784503874031493%2C8%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-48.75%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q15.288377905523621%2C-8%2054.601349662584354%2C0%20Q15.288377905523621%2C8%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-32.5%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q15.792251937015749%2C-8%2056.40089977505624%2C0%20Q15.792251937015749%2C8%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-16.25%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q16.296125968507873%2C-8%2058.200449887528116%2C0%20Q16.296125968507873%2C8%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%280.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q16.8%2C-8%2060.0%2C0%20Q16.8%2C8%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2816.25%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q16.296125968507873%2C-8%2058.200449887528116%2C0%20Q16.296125968507873%2C8%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2832.5%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q15.792251937015749%2C-8%2056.40089977505624%2C0%20Q15.792251937015749%2C8%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2848.75%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q15.288377905523621%2C-8%2054.601349662584354%2C0%20Q15.288377905523621%2C8%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2865.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.784503874031493%2C-8%2052.80179955011247%2C0%20Q14.784503874031493%2C8%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3C/g%3E%3Cpath%20d%3D%22M60%2C380%20Q97.0%2C340.0%20150%2C300%22%20stroke%3D%22%233f6b56%22%20stroke-width%3D%223%22%20fill%3D%22none%22%20stroke-opacity%3D%220.11%22/%3E%3Cg%20transform%3D%22translate%2860%2C380%29%20rotate%28-110%29%20scale%280.95%29%22%3E%3Cg%20transform%3D%22rotate%28-65.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q13.552461884528869%2C-7%2048.401649587603096%2C0%20Q13.552461884528869%2C7%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-48.75%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.014346413396652%2C-7%2050.051237190702324%2C0%20Q14.014346413396652%2C7%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-32.5%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.476230942264436%2C-7%2051.70082479380155%2C0%20Q14.476230942264436%2C7%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-16.25%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.938115471132217%2C-7%2053.35041239690077%2C0%20Q14.938115471132217%2C7%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%280.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q15.400000000000002%2C-7%2055.0%2C0%20Q15.400000000000002%2C7%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2816.25%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.938115471132217%2C-7%2053.35041239690077%2C0%20Q14.938115471132217%2C7%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2832.5%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.476230942264436%2C-7%2051.70082479380155%2C0%20Q14.476230942264436%2C7%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2848.75%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.014346413396652%2C-7%2050.051237190702324%2C0%20Q14.014346413396652%2C7%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2865.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q13.552461884528869%2C-7%2048.401649587603096%2C0%20Q13.552461884528869%2C7%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.1%22/%3E%3C/g%3E%3C/g%3E%3Cpath%20d%3D%22M400%2C410%20Q352.0%2C365.0%20320%2C320%22%20stroke%3D%22%231c3b30%22%20stroke-width%3D%223%22%20fill%3D%22none%22%20stroke-opacity%3D%220.1%22/%3E%3Cg%20transform%3D%22translate%28400%2C410%29%20rotate%2870%29%20scale%280.9%29%22%3E%3Cg%20transform%3D%22rotate%28-65.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q13.552461884528869%2C-7%2048.401649587603096%2C0%20Q13.552461884528869%2C7%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-48.75%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.014346413396652%2C-7%2050.051237190702324%2C0%20Q14.014346413396652%2C7%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-32.5%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.476230942264436%2C-7%2051.70082479380155%2C0%20Q14.476230942264436%2C7%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-16.25%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.938115471132217%2C-7%2053.35041239690077%2C0%20Q14.938115471132217%2C7%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%280.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q15.400000000000002%2C-7%2055.0%2C0%20Q15.400000000000002%2C7%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2816.25%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.938115471132217%2C-7%2053.35041239690077%2C0%20Q14.938115471132217%2C7%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2832.5%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.476230942264436%2C-7%2051.70082479380155%2C0%20Q14.476230942264436%2C7%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2848.75%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q14.014346413396652%2C-7%2050.051237190702324%2C0%20Q14.014346413396652%2C7%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2865.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q13.552461884528869%2C-7%2048.401649587603096%2C0%20Q13.552461884528869%2C7%200%2C0%20Z%22%20fill%3D%22%233f6b56%22%20fill-opacity%3D%220.09%22/%3E%3C/g%3E%3C/g%3E%3Cpath%20d%3D%22M210%2C190%20Q217.0%2C225.0%20240%2C260%22%20stroke%3D%22%233f6b56%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20stroke-opacity%3D%220.09%22/%3E%3Cg%20transform%3D%22translate%28210%2C190%29%20rotate%2820%29%20scale%280.7%29%22%3E%3Cg%20transform%3D%22rotate%28-55.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q10.34927024325225%2C-6%2036.9616794401866%2C0%20Q10.34927024325225%2C6%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.08%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-36.66666666666667%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q10.819513495501502%2C-6%2038.641119626791074%2C0%20Q10.819513495501502%2C6%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.08%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-18.333333333333336%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q11.28975674775075%2C-6%2040.32055981339553%2C0%20Q11.28975674775075%2C6%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.08%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%280.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q11.760000000000002%2C-6%2042.0%2C0%20Q11.760000000000002%2C6%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.08%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2818.33333333333333%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q11.28975674775075%2C-6%2040.32055981339553%2C0%20Q11.28975674775075%2C6%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.08%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2836.66666666666666%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q10.819513495501502%2C-6%2038.641119626791074%2C0%20Q10.819513495501502%2C6%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.08%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%2855.0%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q10.34927024325225%2C-6%2036.9616794401866%2C0%20Q10.34927024325225%2C6%200%2C0%20Z%22%20fill%3D%22%231c3b30%22%20fill-opacity%3D%220.08%22/%3E%3C/g%3E%3C/g%3E%3Cg%20transform%3D%22translate%28150%2C90%29%20rotate%2840%29%20scale%281%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q7.280000000000001%2C-6%2026%2C0%20Q7.280000000000001%2C6%200%2C0%20Z%22%20fill%3D%22%23b8933f%22%20fill-opacity%3D%220.14%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28320%2C220%29%20rotate%28-60%29%20scale%281%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q7.280000000000001%2C-6%2026%2C0%20Q7.280000000000001%2C6%200%2C0%20Z%22%20fill%3D%22%23b8933f%22%20fill-opacity%3D%220.13%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2890%2C260%29%20rotate%28100%29%20scale%280.9%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q7.280000000000001%2C-6%2026%2C0%20Q7.280000000000001%2C6%200%2C0%20Z%22%20fill%3D%22%23b8933f%22%20fill-opacity%3D%220.12%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28360%2C370%29%20rotate%28150%29%20scale%280.9%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q7.280000000000001%2C-6%2026%2C0%20Q7.280000000000001%2C6%200%2C0%20Z%22%20fill%3D%22%23b8933f%22%20fill-opacity%3D%220.13%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28250%2C60%29%20rotate%28-20%29%20scale%280.8%29%22%3E%3Cpath%20d%3D%22M0%2C0%20Q7.280000000000001%2C-6%2026%2C0%20Q7.280000000000001%2C6%200%2C0%20Z%22%20fill%3D%22%23b8933f%22%20fill-opacity%3D%220.12%22/%3E%3C/g%3E%3C/svg%3E");
+    background-attachment: fixed;
+    background-size: cover, cover, 420px 420px;
+    line-height: 1.5;
+  }
+  h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 30px;
+    font-weight: 600;
+    margin: 6px 0 2px;
+    letter-spacing: -0.2px;
+    color: var(--forest);
+  }
+  .subtitle {
+    color: #6b7a72;
+    font-size: 13.5px;
+    margin: 0 0 22px;
+    letter-spacing: 0.1px;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 2px;
+  }
+  .eyebrow::before {
+    content: '';
+    width: 14px;
+    height: 1px;
+    background: var(--gold);
+    display: inline-block;
+  }
+  h2 {
+    font-size: 13.5px;
+    font-weight: 600;
+    margin: 0 0 14px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--forest-light);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  h2 .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--forest);
+    color: var(--gold-light);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0;
+    flex: none;
+  }
+  .card {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 2px rgba(28,43,37,0.04), 0 8px 24px rgba(28,43,37,0.06);
+    transition: box-shadow 0.2s ease;
+  }
+  .row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .row:last-child { margin-bottom: 0; }
+  input, select {
+    font-family: inherit;
+    font-size: 15px;
+    padding: 10px 12px;
+    border: 1px solid rgba(28,59,48,0.16);
+    border-radius: 9px;
+    flex: 1;
+    min-width: 0;
+    background: #fff;
+    color: var(--ink);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--forest-light);
+    box-shadow: 0 0 0 3px rgba(43, 86, 69, 0.12);
+  }
+  input::placeholder { color: #9aa39d; }
+  button {
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 500;
+    padding: 10px 16px;
+    border: 1px solid rgba(28,59,48,0.18);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 9px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, transform 0.05s ease, border-color 0.15s ease;
+  }
+  button:hover { background: #f4f2ea; border-color: rgba(28,59,48,0.3); }
+  button:active { transform: scale(0.98); }
+  button.primary {
+    background: var(--forest);
+    color: #fff;
+    border-color: var(--forest);
+    letter-spacing: 0.1px;
+    font-weight: 600;
+  }
+  button.primary:hover { background: var(--forest-light); border-color: var(--forest-light); }
+  button.gold {
+    background: linear-gradient(155deg, var(--gold-light), var(--gold));
+    color: #2a2010;
+    border-color: var(--gold);
+    font-weight: 600;
+  }
+  button.gold:hover { filter: brightness(1.04); }
+  .grand {
+    font-size: 16px;
+    font-weight: 500;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+    margin-top: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    color: var(--ink);
+  }
+  .grand.hero {
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--forest);
+    font-family: 'Fraunces', Georgia, serif;
+  }
+  .del {
+    color: #a83f3f;
+    border-color: rgba(168,63,63,0.25);
+    background: #fff;
+    padding: 7px 11px;
+    font-size: 12.5px;
+  }
+  .del:hover { background: rgba(168,63,63,0.06); }
+  ul.plain { list-style: none; padding: 0; margin: 0; }
+  ul.plain li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 2px;
+    border-bottom: 1px solid rgba(28,59,48,0.08);
+    font-size: 14px;
+    gap: 8px;
+  }
+  ul.plain li:last-child { border-bottom: none; }
+  .item-name { font-weight: 600; color: var(--ink); }
+  .item-meta { color: #8a938c; font-size: 12.5px; }
+  .totals-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .totals-table td { padding: 10px 4px; border-bottom: 1px solid rgba(28,59,48,0.08); }
+  .totals-table tr:last-child td { border-bottom: none; }
+  .totals-table td.amount { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--forest); }
+  .muted { color: #8a938c; font-size: 13px; }
+  .empty { color: #a3aca5; font-size: 14px; padding: 8px 0; font-style: italic; }
+  .tip-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+  .tip-row input[type=number] { max-width: 74px; flex: none; text-align: center; font-weight: 600; }
+  .tip-type { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tip-type label {
+    flex: 1; min-width: 130px; text-align: center; padding: 8px 10px; border-radius: 9px;
+    border: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--forest);
+    cursor: pointer; background: #fff; transition: background .15s, border-color .15s;
+  }
+  .tip-type input { display: none; }
+  .tip-type label:has(input:checked) { background: var(--forest); color: #fff; border-color: var(--forest); }
+  .menu-btn {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.92);
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    z-index: 20;
+    box-shadow: 0 2px 10px rgba(28,43,37,0.1);
+  }
+  .menu-btn span { width: 4px; height: 4px; border-radius: 50%; background: var(--forest); }
+  .menu-panel {
+    position: fixed;
+    top: 0; right: 0;
+    width: 270px;
+    max-width: 82vw;
+    height: 100%;
+    background: var(--paper);
+    border-left: 1px solid var(--line);
+    box-shadow: -8px 0 24px rgba(28,43,37,0.12);
+    padding: 64px 16px 16px;
+    transform: translateX(100%);
+    transition: transform 0.25s cubic-bezier(.4,0,.2,1);
+    z-index: 15;
+    overflow-y: auto;
+  }
+  .menu-panel.open { transform: translateX(0); }
+  .menu-panel h3 { font-size: 12px; margin: 0 0 12px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--forest-light); font-weight: 700; }
+  .outing-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .outing-item:hover { background: rgba(28,59,48,0.06); }
+  .outing-item.active { background: rgba(28,59,48,0.1); font-weight: 600; }
+  .outing-item .del { padding: 5px 8px; font-size: 12px; }
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(20,30,26,0.25);
+    z-index: 10;
+    display: none;
+    backdrop-filter: blur(1px);
+  }
+  .overlay.open { display: block; }
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(20,30,26,0.35);
+    z-index: 30;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: var(--paper);
+    border-radius: 14px;
+    padding: 20px;
+    width: 100%;
+    max-width: 360px;
+    max-height: 82vh;
+    overflow-y: auto;
+    box-shadow: 0 12px 40px rgba(28,43,37,0.25);
+  }
+  .modal-box h3 { margin: 0 0 4px; font-size: 16px; }
+  .modal-box .muted { font-size: 12.5px; margin-bottom: 14px; }
+  .family-chip-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .family-chip {
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid transparent;
+  }
+  .family-chip.selected { box-shadow: 0 0 0 2px currentColor inset; }
+  .save-status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    color: #8a938c;
+    justify-content: center;
+    margin-top: 10px;
+    min-height: 16px;
+  }
+  .save-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #b7bfb9;
+    flex: none;
+    transition: background 0.2s ease;
+  }
+  .save-dot.saved { background: var(--forest-light); }
+  .save-dot.saving { background: var(--gold); animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .checkbox-label {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13.5px;
+    cursor: pointer;
+    background: rgba(28,59,48,0.05);
+    padding: 6px 10px 6px 8px;
+    border-radius: 20px;
+    border: 1px solid transparent;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .checkbox-label:has(input:checked) {
+    background: rgba(184,147,63,0.14);
+    border-color: rgba(184,147,63,0.35);
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<div class="menu-btn" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+<div class="menu-panel" id="menuPanel">
+  <h3>Outings</h3>
+  <button class="primary" style="width:100%; margin-bottom:10px;" onclick="newOuting()">+ New outing</button>
+  <div id="outingsList"></div>
+</div>
+
+<div class="modal-overlay" id="familyModalOverlay" onclick="if(event.target===this) closeFamilyPicker()">
+  <div class="modal-box">
+    <h3 id="familyModalTitle">Family</h3>
+    <div class="muted" id="familyModalSubtitle">Tap an existing family, or add a new one.</div>
+    <div class="family-chip-list" id="familyChipList"></div>
+    <div class="row" style="margin-bottom:10px;">
+      <input type="text" id="newFamilyInput" placeholder="New family name">
+      <button class="primary" onclick="addNewFamilyFromModal()" style="flex:none;">Add</button>
+    </div>
+    <div class="row">
+      <button onclick="closeFamilyPicker()" style="flex:1;">Cancel</button>
+      <button style="flex:none; border-color:#a83f3f; color:#a83f3f;" onclick="clearFamilyFromModal()">No family</button>
+    </div>
+  </div>
+</div>
+
+<h1>Bill Splitter</h1>
+<p class="subtitle">Split a bill between friends, in Rand, with tip shared evenly. Optionally tag people with a family/group to see per-family totals too. Works fully offline.</p>
+
+<div class="card" style="padding-bottom:14px;">
+  <div class="tip-type" id="modeToggleRow" style="margin-bottom:4px;">
+    <label><input type="radio" name="viewMode" value="party" onchange="setViewMode('party')"> Party mode</label>
+    <label><input type="radio" name="viewMode" value="family" onchange="setViewMode('family')"> Family mode</label>
+  </div>
+  <div class="muted" id="modeHint" style="font-size:12.5px;"></div>
+</div>
+
+<div class="card">
+  <h2><span class="step-num">1</span>Party</h2>
+  <div class="row">
+    <input type="text" id="nameInput" placeholder="Add a person's name">
+    <button class="primary" onclick="addPerson()">Add</button>
+  </div>
+  <ul class="plain" id="peopleList"></ul>
+</div>
+
+<div class="card">
+  <h2><span class="step-num">2</span>Items</h2>
+  <div class="row">
+    <input type="text" id="itemName" placeholder="Item description">
+    <input type="number" id="itemAmount" placeholder="R amount" min="0" step="0.01" style="max-width:110px;">
+  </div>
+  <div class="muted" style="margin-bottom:8px;">Split between:</div>
+  <div class="row" id="itemPeopleCheckboxes" style="flex-wrap:wrap; gap:8px;"></div>
+  <div class="row">
+    <button onclick="selectAllForItem()" style="flex:none;">Select all</button>
+    <button class="primary" id="itemSubmitBtn" onclick="addItem()" style="flex:1;">Add item</button>
+    <button id="itemCancelBtn" onclick="cancelEditItem()" style="flex:none; display:none;">Cancel</button>
+  </div>
+  <ul class="plain" id="itemsList"></ul>
+</div>
+
+<div class="card">
+  <h2><span class="step-num">3</span>Tip</h2>
+  <div class="tip-type" id="tipTypeRow">
+    <label><input type="radio" name="tipType" value="even" checked onchange="render(); saveCurrentState();"> Split evenly</label>
+    <label><input type="radio" name="tipType" value="proportional" onchange="render(); saveCurrentState();"> Proportional to spend</label>
+  </div>
+  <div class="tip-row">
+    <span>Tip percentage:</span>
+    <input type="number" id="tipPercent" value="10" min="0" step="1" onchange="render(); saveCurrentState();">
+    <span>%</span>
+    <span class="muted" id="tipTypeHint">(split evenly among everyone)</span>
+  </div>
+</div>
+
+<div class="card">
+  <h2><span class="step-num">4</span>Totals</h2>
+  <div id="familyTotalsWrap" style="display:none; margin-bottom:16px;">
+    <div class="muted" style="font-weight:600; margin-bottom:6px;">By family</div>
+    <table class="totals-table" id="familyTotalsTable"></table>
+  </div>
+  <table class="totals-table" id="totalsTable"></table>
+  <div class="grand">
+    <span>Bill total</span>
+    <span id="billTotal">R0.00</span>
+  </div>
+  <div class="grand hero">
+    <span>Total incl. tip</span>
+    <span id="billTotalTip">R0.00</span>
+  </div>
+  <button class="gold" onclick="downloadPDF()" style="width:100%; margin-top:16px;">Download bill (PDF)</button>
+  <button onclick="sharePDF()" style="width:100%; margin-top:8px;">Share bill (PDF)</button>
+</div>
+
+<div class="card" style="text-align:center;">
+  <button class="primary" style="width:100%; padding:12px;" onclick="manualSave()">Save outing</button>
+  <div class="save-status" id="saveStatus"><span class="save-dot" id="saveDot"></span><span id="saveStatusText">No changes yet</span></div>
+</div>
+
+<div class="card">
+  <button onclick="resetAll()" style="color:#a83f3f;">Clear everything</button>
+</div>
+
+<script>
+let people = [];
+let items = [];
+let groups = {}; // personName -> family/group label ('' = ungrouped)
+let viewMode = 'party'; // 'party' or 'family'
+let collapsedGroups = {}; // family name -> bool, session-only UI state
+let editingItemIndex = null;
+
+// ---- Outings storage ----
+let outings = JSON.parse(localStorage.getItem('outings') || '[]');
+let currentOutingId = localStorage.getItem('currentOutingId');
+
+function saveOutings() {
+  localStorage.setItem('outings', JSON.stringify(outings));
+  localStorage.setItem('currentOutingId', currentOutingId);
+}
+
+let _autosaveTimer = null;
+
+function setSaveStatus(state) {
+  const dot = document.getElementById('saveDot');
+  const text = document.getElementById('saveStatusText');
+  if (!dot || !text) return;
+  dot.className = 'save-dot' + (state === 'saving' ? ' saving' : state === 'saved' ? ' saved' : '');
+  if (state === 'saving') text.textContent = 'Saving…';
+  else if (state === 'saved') text.textContent = 'Saved ' + new Date().toLocaleTimeString('en-ZA', { hour: '2-digit', minute: '2-digit' });
+  else text.textContent = 'No changes yet';
+}
+
+function saveCurrentState() {
+  if (!currentOutingId) return;
+  setSaveStatus('saving');
+  clearTimeout(_autosaveTimer);
+  _autosaveTimer = setTimeout(() => {
+    const outing = outings.find(o => o.id === currentOutingId);
+    if (!outing) return;
+    outing.people = people;
+    outing.items = items;
+    outing.groups = groups;
+    outing.viewMode = viewMode;
+    outing.tipPercent = document.getElementById('tipPercent').value;
+    outing.tipType = getTipType();
+    saveOutings();
+    renderOutingsList();
+    setSaveStatus('saved');
+  }, 500);
+}
+
+function manualSave() {
+  clearTimeout(_autosaveTimer);
+  const outing = outings.find(o => o.id === currentOutingId);
+  if (outing) {
+    outing.people = people;
+    outing.items = items;
+    outing.groups = groups;
+    outing.viewMode = viewMode;
+    outing.tipPercent = document.getElementById('tipPercent').value;
+    outing.tipType = getTipType();
+    saveOutings();
+    renderOutingsList();
+  }
+  setSaveStatus('saved');
+}
+
+function newOuting() {
+  const name = prompt('Name this outing:', 'Outing ' + (outings.length + 1));
+  if (name === null) return;
+  const label = name.trim() || ('Outing ' + (outings.length + 1));
+  const outing = { id: Date.now().toString(), label, people: [], items: [], groups: {}, viewMode: 'party', tipPercent: '10', tipType: 'even' };
+  outings.push(outing);
+  currentOutingId = outing.id;
+  loadOuting(currentOutingId);
+  saveOutings();
+  toggleMenu();
+}
+
+function renameOuting(id) {
+  const outing = outings.find(o => o.id === id);
+  if (!outing) return;
+  const name = prompt('Rename outing:', outing.label);
+  if (name === null || !name.trim()) return;
+  outing.label = name.trim();
+  saveOutings();
+  renderOutingsList();
+}
+
+function loadOuting(id) {
+  const outing = outings.find(o => o.id === id);
+  if (!outing) return;
+  currentOutingId = id;
+  people = outing.people || [];
+  groups = outing.groups || {};
+  viewMode = outing.viewMode || 'party';
+  items = (outing.items || [])
+    .map(i => i.people ? i : { name: i.name, amount: i.amount, people: i.person ? [i.person] : [] })
+    .filter(i => i.people.length > 0)
+    .map(i => ({ ...i, qty: i.qty || 1 }));
+  document.getElementById('tipPercent').value = outing.tipPercent || '10';
+  const tipTypeToUse = outing.tipType || 'even';
+  const tipTypeRadio = document.querySelector(`input[name="tipType"][value="${tipTypeToUse}"]`);
+  if (tipTypeRadio) tipTypeRadio.checked = true;
+  saveOutings();
+  render();
+  renderOutingsList();
+  setSaveStatus((outing.people && outing.people.length) || (outing.items && outing.items.length) ? 'saved' : 'idle');
+}
+
+function toggleMenu() {
+  document.getElementById('menuPanel').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('open');
+}
+
+function renderOutingsList() {
+  const list = document.getElementById('outingsList');
+  list.innerHTML = '';
+  if (outings.length === 0) {
+    list.innerHTML = '<div class="empty">No outings yet.</div>';
+    return;
+  }
+  outings.slice().reverse().forEach(o => {
+    const div = document.createElement('div');
+    div.className = 'outing-item' + (o.id === currentOutingId ? ' active' : '');
+    const date = new Date(parseInt(o.id)).toLocaleDateString('en-ZA');
+    div.innerHTML = `<span onclick="loadOuting('${o.id}')" style="flex:1;">${o.label}<div class="muted" style="font-size:11px;">${date}</div></span>
+      <button class="del" style="border-color:#ccc;color:#666;" onclick="duplicateOuting('${o.id}')" title="Duplicate">⧉</button>
+      <button class="del" style="border-color:#ccc;color:#666;" onclick="renameOuting('${o.id}')">✏️</button>
+      <button class="del" onclick="deleteOuting('${o.id}')">✕</button>`;
+    list.appendChild(div);
+  });
+}
+
+function duplicateOuting(id) {
+  const outing = outings.find(o => o.id === id);
+  if (!outing) return;
+  const copy = {
+    id: Date.now().toString(),
+    label: outing.label + ' (copy)',
+    people: [...(outing.people || [])],
+    items: (outing.items || []).map(i => ({ ...i, people: [...i.people] })),
+    groups: { ...(outing.groups || {}) },
+    viewMode: outing.viewMode || 'party',
+    tipPercent: outing.tipPercent || '10',
+    tipType: outing.tipType || 'even'
+  };
+  outings.push(copy);
+  currentOutingId = copy.id;
+  loadOuting(currentOutingId);
+  saveOutings();
+  toggleMenu();
+}
+
+function deleteOuting(id) {
+  if (!confirm('Delete this outing?')) return;
+  outings = outings.filter(o => o.id !== id);
+  if (currentOutingId === id) {
+    if (outings.length > 0) {
+      loadOuting(outings[outings.length - 1].id);
+    } else {
+      currentOutingId = null;
+      people = [];
+      items = [];
+      groups = {};
+      viewMode = 'party';
+      render();
+    }
+  }
+  saveOutings();
+  renderOutingsList();
+}
+
+function addPerson() {
+  const input = document.getElementById('nameInput');
+  const name = input.value.trim();
+  if (!name) return;
+  if (people.includes(name)) { input.value = ''; return; }
+  people.push(name);
+  input.value = '';
+  render();
+  saveCurrentState();
+}
+
+function editPerson(oldName) {
+  const newName = prompt('Edit name:', oldName);
+  if (newName === null) return;
+  const trimmed = newName.trim();
+  if (!trimmed) { alert('Name can\'t be empty.'); return; }
+  if (trimmed !== oldName && people.includes(trimmed)) {
+    alert(`${trimmed} is already in this outing.`);
+    return;
+  }
+  people = people.map(p => p === oldName ? trimmed : p);
+  items.forEach(i => { i.people = i.people.map(p => p === oldName ? trimmed : p); });
+  if (trimmed !== oldName && Object.prototype.hasOwnProperty.call(groups, oldName)) {
+    groups[trimmed] = groups[oldName];
+    delete groups[oldName];
+  }
+  render();
+  saveCurrentState();
+}
+
+function removePerson(name) {
+  const affected = items.filter(i => i.people.includes(name));
+  if (affected.length > 0) {
+    if (!confirm(`${name} is on ${affected.length} item(s). Removing them will also remove those items if no one else shares them, otherwise just unassign them from those items. Continue?`)) return;
+  }
+  people = people.filter(p => p !== name);
+  items.forEach(i => { i.people = i.people.filter(p => p !== name); });
+  items = items.filter(i => i.people.length > 0);
+  delete groups[name];
+  render();
+  saveCurrentState();
+}
+
+let familyModalPerson = null;
+
+function editGroup(name) {
+  familyModalPerson = name;
+  document.getElementById('familyModalTitle').textContent = `Family for ${name}`;
+  document.getElementById('newFamilyInput').value = '';
+  renderFamilyChips();
+  document.getElementById('familyModalOverlay').classList.add('open');
+}
+
+function existingFamilyNames() {
+  const names = [];
+  Object.values(groups).forEach(g => { if (g && !names.includes(g)) names.push(g); });
+  return names;
+}
+
+function renderFamilyChips() {
+  const list = document.getElementById('familyChipList');
+  const names = existingFamilyNames();
+  if (names.length === 0) {
+    list.innerHTML = '<span class="muted">No families yet — add one below.</span>';
+    return;
+  }
+  const current = familyModalPerson ? (groups[familyModalPerson] || '') : '';
+  list.innerHTML = '';
+  names.forEach(g => {
+    const color = familyColor(g);
+    const chip = document.createElement('span');
+    chip.className = 'family-chip' + (g === current ? ' selected' : '');
+    chip.style.cssText = `background:${color.bg}; color:${color.text}; display:inline-flex; align-items:center; gap:6px;`;
+
+    const label = document.createElement('span');
+    label.textContent = g;
+    label.style.cursor = 'pointer';
+    label.onclick = () => selectFamilyForPerson(g);
+    chip.appendChild(label);
+
+    const del = document.createElement('span');
+    del.textContent = '✕';
+    del.title = `Delete "${g}" family group entirely`;
+    del.style.cssText = 'cursor:pointer; opacity:0.6; font-size:11px;';
+    del.onclick = (e) => { e.stopPropagation(); deleteFamilyGroup(g); };
+    chip.appendChild(del);
+
+    list.appendChild(chip);
+  });
+}
+
+function selectFamilyForPerson(g) {
+  if (!familyModalPerson) return;
+  groups[familyModalPerson] = g;
+  closeFamilyPicker();
+  render();
+  saveCurrentState();
+}
+
+function addNewFamilyFromModal() {
+  const input = document.getElementById('newFamilyInput');
+  const trimmed = input.value.trim();
+  if (!trimmed) return;
+  selectFamilyForPerson(trimmed);
+}
+
+function clearFamilyFromModal() {
+  if (!familyModalPerson) return;
+  delete groups[familyModalPerson];
+  closeFamilyPicker();
+  render();
+  saveCurrentState();
+}
+
+function deleteFamilyGroup(g) {
+  const members = Object.keys(groups).filter(p => groups[p] === g);
+  if (!confirm(`Delete the "${g}" family group? ${members.length} ${members.length === 1 ? 'person' : 'people'} will become ungrouped (no one is removed from the bill).`)) return;
+  members.forEach(p => delete groups[p]);
+  delete collapsedGroups[g];
+  renderFamilyChips();
+  render();
+  saveCurrentState();
+}
+
+function closeFamilyPicker() {
+  document.getElementById('familyModalOverlay').classList.remove('open');
+  familyModalPerson = null;
+}
+
+function selectAllForItem() {
+  document.querySelectorAll('#itemPeopleCheckboxes input[type=checkbox]').forEach(cb => cb.checked = true);
+}
+
+function itemMergeKey(item) {
+  return item.name.trim().toLowerCase() + '|' + item.amount + '|' + [...item.people].sort().join(',');
+}
+
+function addItem() {
+  const nameInput = document.getElementById('itemName');
+  const amountInput = document.getElementById('itemAmount');
+  const name = nameInput.value.trim();
+  const amount = parseFloat(amountInput.value);
+  const checked = Array.from(document.querySelectorAll('#itemPeopleCheckboxes input[type=checkbox]:checked')).map(cb => cb.value);
+  if (!name || isNaN(amount) || amount <= 0 || checked.length === 0) {
+    alert('Add a name, an amount, and tick who it\'s for.');
+    return;
+  }
+  if (editingItemIndex !== null) {
+    const existingQty = items[editingItemIndex].qty || 1;
+    const updated = { name, amount, qty: existingQty, people: checked };
+    const key = itemMergeKey(updated);
+    const matchIdx = items.findIndex((it, i) => i !== editingItemIndex && itemMergeKey(it) === key);
+    if (matchIdx !== -1) {
+      items[matchIdx].qty = (items[matchIdx].qty || 1) + existingQty;
+      items.splice(editingItemIndex, 1);
+    } else {
+      items[editingItemIndex] = updated;
+    }
+    editingItemIndex = null;
+  } else {
+    const newItem = { name, amount, qty: 1, people: checked };
+    const key = itemMergeKey(newItem);
+    const matchIdx = items.findIndex(it => itemMergeKey(it) === key);
+    if (matchIdx !== -1) {
+      items[matchIdx].qty = (items[matchIdx].qty || 1) + 1;
+    } else {
+      items.push(newItem);
+    }
+  }
+  nameInput.value = '';
+  amountInput.value = '';
+  setItemFormMode(false);
+  render();
+  saveCurrentState();
+}
+
+function editItem(index) {
+  editingItemIndex = index;
+  const item = items[index];
+  document.getElementById('itemName').value = item.name;
+  document.getElementById('itemAmount').value = item.amount;
+  setItemFormMode(true);
+  render();
+  document.getElementById('itemName').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function cancelEditItem() {
+  editingItemIndex = null;
+  document.getElementById('itemName').value = '';
+  document.getElementById('itemAmount').value = '';
+  setItemFormMode(false);
+  render();
+}
+
+function setItemFormMode(editing) {
+  const submitBtn = document.getElementById('itemSubmitBtn');
+  const cancelBtn = document.getElementById('itemCancelBtn');
+  submitBtn.textContent = editing ? 'Update item' : 'Add item';
+  cancelBtn.style.display = editing ? '' : 'none';
+}
+
+function duplicateItem(index) {
+  const item = items[index];
+  const copy = { name: item.name, amount: item.amount, qty: 1, people: [...item.people] };
+  items.splice(index + 1, 0, copy);
+  if (editingItemIndex !== null && index < editingItemIndex) editingItemIndex++;
+  saveCurrentState();
+  editItem(index + 1);
+}
+
+function decrementItemQty(index) {
+  const item = items[index];
+  if ((item.qty || 1) <= 1) { removeItem(index); return; }
+  item.qty -= 1;
+  render();
+  saveCurrentState();
+}
+
+function removeItem(index) {
+  items.splice(index, 1);
+  if (editingItemIndex === index) { cancelEditItem(); return; }
+  if (editingItemIndex !== null && index < editingItemIndex) editingItemIndex--;
+  render();
+  saveCurrentState();
+}
+
+function resetAll() {
+  if (!confirm('Clear all people and items?')) return;
+  people = [];
+  items = [];
+  groups = {};
+  render();
+  saveCurrentState();
+}
+
+function formatR(n) {
+  return 'R' + n.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function familyColor(name) {
+  if (name === 'Ungrouped') return { dot: '#9aa39c', text: '#5c655f', bg: 'rgba(120,130,122,0.15)' };
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+  const hue = hash % 360;
+  return {
+    dot: `hsl(${hue}, 55%, 42%)`,
+    text: `hsl(${hue}, 45%, 28%)`,
+    bg: `hsl(${hue}, 60%, 92%)`
+  };
+}
+
+function toggleGroupCollapse(name) {
+  collapsedGroups[name] = !collapsedGroups[name];
+  render();
+}
+
+function render() {
+  const peopleList = document.getElementById('peopleList');
+  const checkboxes = document.getElementById('itemPeopleCheckboxes');
+  const itemsList = document.getElementById('itemsList');
+  const totalsTable = document.getElementById('totalsTable');
+
+  const modeRadio = document.querySelector(`input[name="viewMode"][value="${viewMode}"]`);
+  if (modeRadio) modeRadio.checked = true;
+  const modeHint = document.getElementById('modeHint');
+  if (modeHint) modeHint.textContent = viewMode === 'family'
+    ? 'Tag each person with their family below, and totals will show both per-family and per-person amounts.'
+    : 'One flat list of people — switch to Family mode to group people (e.g. by household) and see per-family totals.';
+
+  peopleList.innerHTML = '';
+  checkboxes.innerHTML = '';
+  if (people.length === 0) {
+    peopleList.innerHTML = '<li class="empty">No people added yet.</li>';
+    checkboxes.innerHTML = '<span class="empty">Add people first.</span>';
+  }
+  people.forEach(name => {
+    const li = document.createElement('li');
+    const groupLabel = groups[name] ? groups[name] : '';
+    const famColor = groupLabel ? familyColor(groupLabel) : null;
+    const familyBtn = viewMode === 'family'
+      ? (groupLabel
+          ? `<button class="del" style="border-color:${famColor.dot}; color:${famColor.text}; background:${famColor.bg};" onclick="editGroup('${name.replace(/'/g,"\\'")}')">${groupLabel}</button>`
+          : `<button class="del" style="border-color:#ccc;color:#666;" onclick="editGroup('${name.replace(/'/g,"\\'")}')">+ Family</button>`)
+      : '';
+    li.innerHTML = `<span style="display:flex; align-items:center; gap:6px;">${name}<button class="del" style="border-color:#ccc;color:#666; padding:2px 8px; font-size:11px;" onclick="editPerson('${name.replace(/'/g,"\\'")}')">Edit</button></span><span style="display:flex; align-items:center; gap:6px;">${familyBtn}<button class="del" onclick="removePerson('${name.replace(/'/g,"\\'")}')">Remove</button></span>`;
+    peopleList.appendChild(li);
+
+    const label = document.createElement('label');
+    label.className = 'checkbox-label';
+    const isChecked = editingItemIndex !== null && items[editingItemIndex] && items[editingItemIndex].people.includes(name);
+    label.innerHTML = `<input type="checkbox" value="${name.replace(/"/g,'&quot;')}" ${isChecked ? 'checked' : ''} style="flex:none; width:15px; height:15px; accent-color:#1c3b30;"> ${name}`;
+    checkboxes.appendChild(label);
+  });
+
+  itemsList.innerHTML = '';
+  if (items.length === 0) {
+    itemsList.innerHTML = '<li class="empty">No items added yet.</li>';
+  }
+  items.forEach((item, idx) => {
+    const li = document.createElement('li');
+    if (idx === editingItemIndex) li.style.cssText = 'background: rgba(184,147,63,0.1); border-radius:8px; padding:10px 8px;';
+    const qty = item.qty || 1;
+    const lineTotal = item.amount * qty;
+    const who = item.people.length === people.length ? 'everyone' : item.people.join(', ');
+    const share = lineTotal / item.people.length;
+    const nameLabel = qty > 1 ? `${item.name} <span class="item-meta">×${qty}</span>` : item.name;
+    li.innerHTML = `<span><span class="item-name">${nameLabel}</span> <span class="item-meta">— ${who}${item.people.length > 1 ? ` (${formatR(share)} each)` : ''}</span></span>
+      <span style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+      ${formatR(lineTotal)}
+      <button class="del" style="border-color:#ccc;color:#666;" onclick="editItem(${idx})">Edit</button>
+      ${qty > 1 ? `<button class="del" style="border-color:#ccc;color:#666;" onclick="decrementItemQty(${idx})" title="One fewer">−</button>` : ''}
+      <button class="del" style="border-color:#ccc;color:#666;" onclick="duplicateItem(${idx})" title="Add another (same people merges into ×N, different people becomes a new line)">+</button>
+      <button class="del" onclick="removeItem(${idx})">Remove</button></span>`;
+    itemsList.appendChild(li);
+  });
+
+  const { billTotal, tipPercent, tipTotal, tipByPerson, subtotals, hasGroups, groupNames, groupSubtotals, groupTips } = computeBreakdown();
+
+  // The old standalone "By family" summary table is retired — its info now lives
+  // in the collapsible family headers below, so nothing is shown twice.
+  const familyWrap = document.getElementById('familyTotalsWrap');
+  if (familyWrap) familyWrap.style.display = 'none';
+
+  totalsTable.innerHTML = '';
+  if (people.length === 0) {
+    totalsTable.innerHTML = '<tr><td class="empty">Add people to see totals.</td></tr>';
+  } else if (viewMode === 'family' && hasGroups && groupNames.length > 1) {
+    // One colored, collapsible block per family — the family's total is visible
+    // right on the header, so you don't need to scan every person to get the gist.
+    groupNames.forEach(g => {
+      const color = familyColor(g);
+      const collapsed = !!collapsedGroups[g];
+      const sub = groupSubtotals[g] || 0;
+      const tipShare = groupTips[g] || 0;
+      const withTip = sub + tipShare;
+      const members = people.filter(p => (groups[p] || 'Ungrouped') === g);
+
+      const headerRow = document.createElement('tr');
+      headerRow.style.cursor = 'pointer';
+      headerRow.setAttribute('onclick', `toggleGroupCollapse('${g.replace(/'/g, "\\'")}')`);
+      headerRow.innerHTML = `<td colspan="2" style="padding-top:16px; padding-bottom:8px; border-bottom:2px solid ${color.dot};">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <span style="display:flex; align-items:center; gap:8px; font-weight:700; color:${color.text};">
+            <span style="width:10px; height:10px; border-radius:50%; background:${color.dot}; display:inline-block; flex:none;"></span>
+            ${g}
+            <span class="muted" style="font-weight:400; font-size:11px;">${members.length} ${members.length === 1 ? 'person' : 'people'}</span>
+          </span>
+          <span style="display:flex; align-items:center; gap:10px;">
+            <span style="font-weight:700; color:${color.text};">${formatR(withTip)}</span>
+            <span style="font-size:11px; color:#999;">${collapsed ? '▸' : '▾'}</span>
+          </span>
+        </div>
+      </td>`;
+      totalsTable.appendChild(headerRow);
+
+      if (!collapsed) {
+        members.forEach(p => {
+          const psub = subtotals[p] || 0;
+          const ptip = tipByPerson[p] || 0;
+          const pwithTip = psub + ptip;
+          const row = document.createElement('tr');
+          row.innerHTML = `<td style="padding-left:18px; border-left:3px solid ${color.bg};">${p}<div class="muted">items: ${formatR(psub)} + tip: ${formatR(ptip)}</div></td>
+            <td class="amount">${formatR(pwithTip)}</td>`;
+          totalsTable.appendChild(row);
+        });
+      }
+    });
+  } else {
+    people.forEach(p => {
+      const sub = subtotals[p] || 0;
+      const tipShare = tipByPerson[p] || 0;
+      const withTip = sub + tipShare;
+      const row = document.createElement('tr');
+      row.innerHTML = `<td>${p}<div class="muted">items: ${formatR(sub)} + tip: ${formatR(tipShare)}</div></td>
+        <td class="amount">${formatR(withTip)}</td>`;
+      totalsTable.appendChild(row);
+    });
+  }
+
+  const hint = document.getElementById('tipTypeHint');
+  if (hint) hint.textContent = document.querySelector('input[name="tipType"]:checked')?.value === 'proportional'
+    ? '(each person tips based on what they ordered)'
+    : '(split evenly among everyone)';
+
+  document.getElementById('billTotal').textContent = formatR(billTotal);
+  document.getElementById('billTotalTip').textContent = formatR(billTotal + tipTotal);
+}
+
+function getTipType() {
+  const el = document.querySelector('input[name="tipType"]:checked');
+  return el ? el.value : 'even';
+}
+
+function setViewMode(mode) {
+  viewMode = mode === 'family' ? 'family' : 'party';
+  render();
+  saveCurrentState();
+}
+
+function computeBreakdown() {
+  const tipPercent = parseFloat(document.getElementById('tipPercent').value) || 0;
+  const tipType = getTipType();
+  const billTotal = items.reduce((sum, i) => sum + i.amount * (i.qty || 1), 0);
+  const tipTotal = billTotal * (tipPercent / 100);
+  const subtotals = {};
+  people.forEach(p => subtotals[p] = 0);
+  items.forEach(item => {
+    const share = (item.amount * (item.qty || 1)) / item.people.length;
+    item.people.forEach(p => { subtotals[p] = (subtotals[p] || 0) + share; });
+  });
+  const tipByPerson = {};
+  if (tipType === 'proportional') {
+    people.forEach(p => { tipByPerson[p] = (subtotals[p] || 0) * (tipPercent / 100); });
+  } else {
+    const tipPerPerson = people.length > 0 ? tipTotal / people.length : 0;
+    people.forEach(p => { tipByPerson[p] = tipPerPerson; });
+  }
+  const tipPerPerson = people.length > 0 ? tipTotal / people.length : 0;
+
+  // Group (family) breakdown — only meaningful if at least one person has a group set
+  const groupNames = [];
+  people.forEach(p => {
+    const g = groups[p] || 'Ungrouped';
+    if (!groupNames.includes(g)) groupNames.push(g);
+  });
+  const hasGroups = people.some(p => groups[p]);
+  const groupSubtotals = {};
+  const groupTips = {};
+  groupNames.forEach(g => { groupSubtotals[g] = 0; groupTips[g] = 0; });
+  people.forEach(p => {
+    const g = groups[p] || 'Ungrouped';
+    groupSubtotals[g] += subtotals[p] || 0;
+    groupTips[g] += tipByPerson[p] || 0;
+  });
+
+  return { tipPercent, tipType, billTotal, tipTotal, tipPerPerson, tipByPerson, subtotals, hasGroups, groupNames, groupSubtotals, groupTips };
+}
+
+function drawFrond(doc, cx, cy, rotationDeg, scale, color, opacity, nBlades, spreadDeg, length, width) {
+  const gState = new doc.GState({ opacity });
+  doc.setGState(gState);
+  doc.setFillColor(...color);
+  const rot = rotationDeg * Math.PI / 180;
+  const half = spreadDeg / 2;
+  for (let i = 0; i < nBlades; i++) {
+    const t = nBlades > 1 ? i / (nBlades - 1) : 0.5;
+    const angleDeg = rotationDeg - half + spreadDeg * t;
+    const angle = angleDeg * Math.PI / 180;
+    const len = length * scale * (1 - 0.15 * Math.abs(t - 0.5) * 2);
+    const tipX = cx + Math.cos(angle) * len;
+    const tipY = cy + Math.sin(angle) * len;
+    const perpX = -Math.sin(angle) * width * scale;
+    const perpY = Math.cos(angle) * width * scale;
+    const midX = cx + Math.cos(angle) * len * 0.35;
+    const midY = cy + Math.sin(angle) * len * 0.35;
+    doc.triangle(cx, cy, midX + perpX, midY + perpY, tipX, tipY, 'F');
+    doc.triangle(cx, cy, midX - perpX, midY - perpY, tipX, tipY, 'F');
+  }
+  doc.setGState(new doc.GState({ opacity: 1 }));
+}
+
+function generatePDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+  const margin = 48;
+  const forest = [28, 59, 48];
+  const forestLight = [43, 86, 69];
+  const gold = [184, 147, 63];
+  const ink = [28, 43, 37];
+  const muted = [130, 140, 133];
+  const paper = [250, 247, 240];
+
+  const outing = outings.find(o => o.id === currentOutingId);
+  const label = outing ? outing.label : 'Bill Splitter';
+  const { tipPercent, tipType, billTotal, tipTotal, tipByPerson, subtotals, hasGroups, groupNames, groupSubtotals, groupTips } = computeBreakdown();
+  const dateStr = new Date().toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  // Page background
+  doc.setFillColor(...paper);
+  doc.rect(0, 0, pageW, pageH, 'F');
+
+  // Header band
+  const headerH = 108;
+  doc.setFillColor(...forest);
+  doc.rect(0, 0, pageW, headerH, 'F');
+  doc.setDrawColor(...gold);
+  doc.setLineWidth(2);
+  doc.line(0, headerH, pageW, headerH);
+
+  // Decorative palm frond accents (original motif, not a copied pattern)
+  drawFrond(doc, pageW - 30, 20, 100, 1, [255, 255, 255], 0.10, 7, 130, 70, 9);
+  drawFrond(doc, 20, headerH - 15, -70, 0.8, gold, 0.14, 6, 120, 55, 7);
+
+  doc.setFont('times', 'bold');
+  doc.setFontSize(26);
+  doc.setTextColor(255, 255, 255);
+  doc.text('Bill Splitter', margin, 52);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  doc.setTextColor(...gold);
+  doc.text(label.toUpperCase(), margin, 72);
+  doc.setTextColor(220, 228, 224);
+  doc.text(dateStr, margin, 88);
+
+  let y = headerH + 40;
+
+  // Section: By family (only when families are actually in use)
+  if (viewMode === 'family' && hasGroups && groupNames.length > 1) {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(...forestLight);
+    doc.text('BY FAMILY', margin, y);
+    doc.setDrawColor(...gold);
+    doc.setLineWidth(0.75);
+    doc.line(margin, y + 6, margin + 26, y + 6);
+    y += 26;
+
+    groupNames.forEach((g, i) => {
+      const sub = groupSubtotals[g] || 0;
+      const tipShare = groupTips[g] || 0;
+      const withTip = sub + tipShare;
+      const rowH = 34;
+      if (y + rowH > pageH - 90) { doc.addPage(); doc.setFillColor(...paper); doc.rect(0,0,pageW,pageH,'F'); y = margin; }
+      if (i % 2 === 0) {
+        doc.setFillColor(255, 255, 255);
+        doc.roundedRect(margin - 8, y - 15, pageW - 2 * margin + 16, rowH, 6, 6, 'F');
+      }
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12.5);
+      doc.setTextColor(...ink);
+      doc.text(g, margin, y + 6);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.setTextColor(...muted);
+      doc.text(`items ${formatR(sub)}  +  tip ${formatR(tipShare)}`, margin, y + 19);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(13.5);
+      doc.setTextColor(...forest);
+      doc.text(formatR(withTip), pageW - margin, y + 10, { align: 'right' });
+      y += rowH;
+    });
+    y += 20;
+  }
+
+  // Section: Who owes what
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10);
+  doc.setTextColor(...forestLight);
+  doc.text('AMOUNT DUE PER PERSON', margin, y);
+  doc.setDrawColor(...gold);
+  doc.setLineWidth(0.75);
+  doc.line(margin, y + 6, margin + 26, y + 6);
+  y += 26;
+
+  people.forEach((p, i) => {
+    const sub = subtotals[p] || 0;
+    const tipShare = tipByPerson[p] || 0;
+    const withTip = sub + tipShare;
+    const rowH = 34;
+    if (y + rowH > pageH - 90) { doc.addPage(); doc.setFillColor(...paper); doc.rect(0,0,pageW,pageH,'F'); y = margin; }
+    if (i % 2 === 0) {
+      doc.setFillColor(255, 255, 255);
+      doc.roundedRect(margin - 8, y - 15, pageW - 2 * margin + 16, rowH, 6, 6, 'F');
+    }
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12.5);
+    doc.setTextColor(...ink);
+    doc.text(p, margin, y + 6);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(...muted);
+    doc.text(`items ${formatR(sub)}  +  tip ${formatR(tipShare)}`, margin, y + 19);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13.5);
+    doc.setTextColor(...forest);
+    doc.text(formatR(withTip), pageW - margin, y + 10, { align: 'right' });
+    y += rowH;
+  });
+
+  y += 20;
+
+  // Section: Itemized breakdown
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10);
+  doc.setTextColor(...forestLight);
+  doc.text('ITEMISED BILL', margin, y);
+  doc.setDrawColor(...gold);
+  doc.line(margin, y + 6, margin + 26, y + 6);
+  y += 24;
+
+  items.forEach(item => {
+    const qty = item.qty || 1;
+    const who = item.people.length === people.length ? 'Everyone' : item.people.join(', ');
+    const rowH = 22;
+    if (y + rowH > pageH - 90) { doc.addPage(); doc.setFillColor(...paper); doc.rect(0,0,pageW,pageH,'F'); y = margin; }
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(11);
+    doc.setTextColor(...ink);
+    doc.text(qty > 1 ? `${item.name} (×${qty})` : item.name, margin, y);
+    doc.setFontSize(8.5);
+    doc.setTextColor(...muted);
+    doc.text(who, margin, y + 11);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(11);
+    doc.setTextColor(...ink);
+    doc.text(formatR(item.amount * qty), pageW - margin, y, { align: 'right' });
+    doc.setDrawColor(230, 227, 217);
+    doc.setLineWidth(0.5);
+    doc.line(margin, y + 16, pageW - margin, y + 16);
+    y += rowH;
+  });
+
+  y += 14;
+  if (y + 90 > pageH - 60) { doc.addPage(); doc.setFillColor(...paper); doc.rect(0,0,pageW,pageH,'F'); y = margin; }
+
+  // Totals box
+  const boxH = 84;
+  doc.setFillColor(...forest);
+  doc.roundedRect(margin - 8, y, pageW - 2 * margin + 16, boxH, 8, 8, 'F');
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10.5);
+  doc.setTextColor(220, 228, 224);
+  doc.text('Bill total', margin + 8, y + 22);
+  doc.text(`Tip (${tipPercent}%${tipType === 'proportional' ? ', by spend' : ', split evenly'})`, margin + 8, y + 40);
+  doc.setTextColor(255, 255, 255);
+  doc.text(formatR(billTotal), pageW - margin - 8, y + 22, { align: 'right' });
+  doc.text(formatR(tipTotal), pageW - margin - 8, y + 40, { align: 'right' });
+  doc.setDrawColor(...gold);
+  doc.setLineWidth(0.75);
+  doc.line(margin + 8, y + 52, pageW - margin - 8, y + 52);
+  doc.setFont('times', 'bold');
+  doc.setFontSize(15);
+  doc.setTextColor(...gold);
+  doc.text('Total incl. tip', margin + 8, y + 72);
+  doc.setTextColor(255, 255, 255);
+  doc.text(formatR(billTotal + tipTotal), pageW - margin - 8, y + 72, { align: 'right' });
+
+  // Footer
+  drawFrond(doc, margin - 10, pageH - 25, -20, 0.6, forest, 0.08, 6, 110, 60, 7);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.5);
+  doc.setTextColor(...muted);
+  doc.text('Generated with Bill Splitter', margin + 30, pageH - 30);
+
+  return doc;
+}
+
+function downloadPDF() {
+  const doc = generatePDF();
+  const outing = outings.find(o => o.id === currentOutingId);
+  const filename = ((outing ? outing.label : 'bill-splitter').replace(/[^a-z0-9]+/gi, '-').toLowerCase()) + '.pdf';
+  doc.save(filename);
+}
+
+async function sharePDF() {
+  const doc = generatePDF();
+  const outing = outings.find(o => o.id === currentOutingId);
+  const filename = ((outing ? outing.label : 'bill-splitter').replace(/[^a-z0-9]+/gi, '-').toLowerCase()) + '.pdf';
+  const blob = doc.output('blob');
+  const file = new File([blob], filename, { type: 'application/pdf' });
+
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: filename });
+      return;
+    } catch (e) { /* user cancelled or share failed — fall through to download */ }
+  }
+  doc.save(filename);
+}
+
+document.getElementById('nameInput').addEventListener('keydown', e => { if (e.key === 'Enter') addPerson(); });
+document.getElementById('itemAmount').addEventListener('keydown', e => { if (e.key === 'Enter') addItem(); });
+document.getElementById('newFamilyInput').addEventListener('keydown', e => { if (e.key === 'Enter') addNewFamilyFromModal(); });
+
+if (!currentOutingId || !outings.find(o => o.id === currentOutingId)) {
+  if (outings.length === 0) {
+    newOuting();
+  } else {
+    loadOuting(outings[outings.length - 1].id);
+  }
+} else {
+  loadOuting(currentOutingId);
+}
+renderOutingsList();
+</script>
+
+</body>
+</html>
